@@ -1,127 +1,52 @@
-# Contributing to Studio Admin
+# Contributing to trimesters-triple-elimination-cds
 
-Thanks for showing interest in improving **Studio Admin** (repo: `next-shadcn-admin-dashboard`).  
-This guide will help you set up your environment and understand how to contribute.
+Trimesters AI maintains this clinical decision support tool. Contributions are welcome. Read [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) before participating.
 
----
+## Local setup
 
-## Overview
+Requirements: Node.js 22 or later, and pnpm (Corepack can enable it).
 
-This project is built with **Next.js 16**, **TypeScript**, **Tailwind CSS v4**, and **Shadcn UI**.  
-The goal is to keep the codebase modular, scalable, and easy to extend.
-
----
-
-## Project Layout
-
-We use a **colocation-based file system**. Each feature keeps its own pages, components, and logic.
-
-```
-src
-├── app               # Next.js routes (App Router)
-│   ├── (auth)        # Auth layouts & screens
-│   ├── (main)        # Main dashboard routes
-│   │   └── (dashboard)
-│   │       ├── crm
-│   │       ├── finance
-│   │       ├── default
-│   │       └── ...
-│   └── layout.tsx
-├── components        # Shared UI components
-├── hooks             # Reusable hooks
-├── lib               # Config & utilities
-├── styles            # Tailwind / theme setup
-└── types             # TypeScript definitions
+```bash
+corepack enable
+pnpm install
+pnpm dev
 ```
 
-If you’d like a more detailed example of this setup, check out the [Next Colocation Template](https://github.com/arhamkhnz/next-colocation-template), where the full structure is explained with examples.
+Open [http://localhost:3000](http://localhost:3000).
 
----
+```bash
+pnpm test --run
+```
 
-## Getting Started
+`pnpm build` produces the production build used by `pnpm start` and by the `Dockerfile`.
 
-### Fork and Clone the Repository
+## Deterministic engine boundary
 
-1. Fork the Repository
-   
-   Click [here](https://github.com/arhamkhnz/next-shadcn-admin-dashboard/fork) to fork the repository.
+Clinical calculations live in [`src/lib/engines/`](src/lib/engines/). Those modules are deterministic TypeScript. Pathway machines use XState. Dosing uses `decimal.js`. There is no generative model in the clinical path.
 
-2. Clone the Repository  
-   ```bash
-   git clone https://github.com/YOUR_USERNAME/next-shadcn-admin-dashboard.git
-   ```
-   
-3. Navigate into the Project  
-   ```bash
-   cd next-shadcn-admin-dashboard
-   ```
+A change under `src/lib/engines/` must include or update a Vitest test that locks the behavior. Do not move dose math, tree transitions, or citation selection into React components.
 
-4. **Install dependencies**
-   ```bash
-   npm install
-   ```
+[`src/lib/citations/`](src/lib/citations/) and [`src/lib/exporters/`](src/lib/exporters/) follow the same rule: a behavior change needs a Vitest test. The screen under `src/app/(main)/dashboard/triple-elimination/` renders engine results. It does not recalculate doses or rewrite citations.
 
-5. **Run the dev server**
-   ```bash
-   npm run dev
-   ```
-   App will be available at [http://localhost:3000](http://localhost:3000).
+## Clinical guideline citations
 
----
+Every clinical step needs a citation in [`src/lib/citations/`](src/lib/citations/). Cite the applicable published guideline from the CDC, the AAP, HHS (including NIH ClinicalInfo), ACIP, or WHO. The registry currently records CDC, ACOG, WHO, and NIH ClinicalInfo sources. The hepatitis B birth-dose schedule cites the CDC page that carries the ACIP infant schedule. Add a registry entry, with a public `https://` URL, when a step depends on a source that is not already listed. Do not invent a citation.
 
-## Contribution Flow
+## Accessibility
 
-- Always create a new branch before working on changes:
-  ```bash
-  git checkout -b feature/my-update
-  ```
+Contributors and users can report keyboard, screen-reader, or contrast regressions by opening a GitHub issue with the `accessibility` label.
 
-- Use clear commit messages:
-  ```bash
-  git commit -m "feat: add finance dashboard screen"
-  ```
+## Pull request review
 
-- Open a Pull Request once ready.
-- If your change adds a new UI screen or component, include a screenshot in your PR description.
+1. Branch from `main` and keep the change focused.
+2. Run `pnpm test --run` and `pnpm build`.
+3. When the change touches an engine, a citation, or an export, name the clinical source in the pull request.
+4. Open a pull request. A maintainer reviews the diff before it merges. Git records the change history.
+5. Report security or clinical-logic bugs through GitHub Security Advisories / Private Vulnerability Reporting, not in a public issue. See [SECURITY.md](SECURITY.md).
 
----
+## Best practices
 
-## Where to Contribute
-
-- **External Pages**: Landing pages or other non-dashboard routes → `src/app/(external)/`  
-- **Auth Screens**: Login, register, and authentication layouts → `src/app/(main)/auth/`  
-- **Dashboard Screens**: Feature dashboards like CRM, Finance, Analytics → `src/app/(main)/dashboard/`
-- **Components**: Reusable UI goes in `src/components/`  
-- **Hooks**: Custom logic goes in `src/hooks/`  
-- **Themes**: New presets under `src/styles/presets/`  
-
----
-
-## Guidelines
-
-- Prefer **TypeScript types** over `any`
-- Husky pre-commit hooks are enabled - linting and formatting run automatically when you commit, and if there are errors the commit will be blocked until they are fixed. 
-- Follow **Shadcn UI** style & Tailwind v4 conventions
-- Keep accessibility in mind (ARIA, keyboard nav)
-- Use clear commit messages with conventional prefixes (`feat:`, `fix:`, `chore:`, etc.)
-- Avoid unnecessary dependencies — prefer existing utilities where possible
-
----
-
-## Submitting PRs
-
-- Open a Pull Request once your changes are ready.  
-- Ensure your branch is up to date with `main` before submitting.  
-- Reference any related issue in your PR for context.
-
----
-
-## Questions & Support
-
-- Report bugs, suggestions, or issues via [GitHub Issues](https://github.com/arhamkhnz/next-shadcn-admin-dashboard/issues)
-
----
-
-Your contributions keep this project growing. 🚀
-
-**Happy Vibe Coding!**
+- Test-driven development with Vitest for engine and exporter behavior
+- Code review on every pull request
+- Component-based UI under `src/app/` and `src/components/`
+- Change management via Git

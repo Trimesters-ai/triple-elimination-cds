@@ -7,7 +7,7 @@ import {
   type PreferenceKey,
   type PreferenceValueMap,
 } from "@/lib/preferences/preferences-config";
-import { persistPreference } from "@/lib/preferences/preferences-storage";
+import { clearStoredPreferences, persistPreference } from "@/lib/preferences/preferences-storage";
 import type { ResolvedThemeMode } from "@/lib/preferences/theme";
 
 export type PreferencesState = {
@@ -51,8 +51,9 @@ export const createPreferencesStore = (initialValues: Partial<PreferenceValueMap
         const resolved = applyPreference(key, value);
 
         if (resolved) resolvedThemeMode = resolved;
-        void persistPreference(key, value);
       }
+
+      clearStoredPreferences();
 
       set({
         values: { ...PREFERENCE_DEFAULTS },

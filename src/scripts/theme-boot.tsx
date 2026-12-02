@@ -1,9 +1,7 @@
 /**
- * Boot script that reads user preference values from cookies or localStorage
- * based on the configured persistence mode.
+ * Boot script that reads display preferences from localStorage.
  *
- * Runs early in <head> to apply the correct data attributes before hydration,
- * preventing layout or theme flicker and keeping RootLayout fully static.
+ * Runs early in <head> so the correct data attributes are set before hydration.
  */
 import { PREFERENCE_REGISTRY } from "@/lib/preferences/preferences-config";
 
@@ -16,13 +14,6 @@ export function ThemeBootScript() {
         var root = document.documentElement;
         var REGISTRY = ${registry};
 
-        function readCookie(name) {
-          var match = document.cookie.split("; ").find(function(c) {
-            return c.startsWith(name + "=");
-          });
-          return match ? decodeURIComponent(match.split("=")[1]) : null;
-        }
-
         function readLocal(name) {
           try {
             return window.localStorage.getItem(name);
@@ -32,17 +23,7 @@ export function ThemeBootScript() {
         }
 
         function readPreference(key, definition) {
-          var mode = definition.persistence;
-          var value = null;
-
-          if (mode === "localStorage") {
-            value = readLocal(key);
-          }
-
-          if (!value && (mode === "client-cookie" || mode === "server-cookie")) {
-            value = readCookie(key);
-          }
-
+          var value = definition.persistence === "localStorage" ? readLocal(key) : null;
           return definition.values.indexOf(value) >= 0 ? value : definition.defaultValue;
         }
 

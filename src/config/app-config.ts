@@ -3,14 +3,12 @@ import packageJson from "../../package.json";
 const currentYear = new Date().getFullYear();
 
 export const APP_CONFIG = {
-  name: "Studio Admin",
-  url: "https://studio-admin.arhamkhnz.com",
-  repository: "https://github.com/arhamkhnz/next-shadcn-admin-dashboard",
+  name: "Perinatal Triple Elimination",
   version: packageJson.version,
-  copyright: `© ${currentYear}, Studio Admin.`,
+  copyright: `© ${currentYear}, Trimesters AI.`,
   meta: {
-    title: "Studio Admin: Open Source shadcn/ui Admin Dashboard",
+    title: "Perinatal Triple Elimination Clinical Decision Support",
     description:
-      "Free, MIT-licensed shadcn/ui admin dashboard with 25+ screens and editions for Radix UI, Base UI, React Aria, and TanStack Start.",
+      "Decision support for congenital syphilis, perinatal HIV, and perinatal hepatitis B. This tool does not replace licensed provider judgment and does not prescribe.",
   },
 };

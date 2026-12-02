@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
-import type { Metadata } from "next";
+import { SerwistProvider } from "@serwist/next/react";
+import type { Metadata, Viewport } from "next";
 
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -13,20 +14,32 @@ import { PreferencesStoreProvider } from "@/stores/preferences/preferences-provi
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(APP_CONFIG.url),
   applicationName: APP_CONFIG.name,
-  authors: [{ name: "Arham Khan", url: "https://github.com/arhamkhnz" }],
-  title: APP_CONFIG.meta.title,
+  authors: [{ name: "Trimesters AI" }],
+  title: {
+    default: APP_CONFIG.meta.title,
+    template: `%s · ${APP_CONFIG.name}`,
+  },
   description: APP_CONFIG.meta.description,
   openGraph: {
     type: "website",
     siteName: APP_CONFIG.name,
     locale: "en_US",
+    title: APP_CONFIG.meta.title,
+    description: APP_CONFIG.meta.description,
   },
   twitter: {
-    card: "summary_large_image",
-    creator: "@arhamkhnz",
+    card: "summary",
+    title: APP_CONFIG.meta.title,
+    description: APP_CONFIG.meta.description,
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "white" },
+    { media: "(prefers-color-scheme: dark)", color: "black" },
+  ],
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
@@ -45,16 +58,17 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
       suppressHydrationWarning
     >
       <head>
-        {/* Applies theme and layout preferences on load to avoid flicker and unnecessary server rerenders. */}
         <ThemeBootScript />
       </head>
       <body className={`${fontVars} min-h-screen antialiased`}>
-        <TooltipProvider>
-          <PreferencesStoreProvider initialValues={PREFERENCE_DEFAULTS}>
-            {children}
-            <Toaster />
-          </PreferencesStoreProvider>
-        </TooltipProvider>
+        <SerwistProvider disable={process.env.NODE_ENV === "development"} swUrl="/sw.js">
+          <TooltipProvider>
+            <PreferencesStoreProvider initialValues={PREFERENCE_DEFAULTS}>
+              {children}
+              <Toaster />
+            </PreferencesStoreProvider>
+          </TooltipProvider>
+        </SerwistProvider>
       </body>
     </html>
   );

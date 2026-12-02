@@ -1,0 +1,10 @@
+node_modules
+.next
+.git
+.cursor
+coverage
+npm-debug.log
+package-lock.json
+.env
+.env.*
+DPGA_SUBMISSION_DOSSIER.local.md

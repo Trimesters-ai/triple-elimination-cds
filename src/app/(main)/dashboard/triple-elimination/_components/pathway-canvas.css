@@ -1,0 +1,27 @@
+.pathway-canvas .react-flow__node-pathway {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+  box-shadow: none;
+}
+
+.pathway-canvas .react-flow__node-pathway.selected,
+.pathway-canvas .react-flow__node-pathway:focus,
+.pathway-canvas .react-flow__node-pathway:focus-visible {
+  box-shadow: none;
+}
+
+.pathway-canvas .react-flow__node-pathway:focus-visible .pathway-node {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.pathway-canvas .react-flow__edge.animated path {
+  stroke-dasharray: none;
+  animation: none;
+}
+
+.pathway-canvas .pathway-toolbar {
+  pointer-events: auto;
+}

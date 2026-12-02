@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  agentRules: false,
   reactCompiler: true,
   compiler: {
     removeConsole: process.env.NODE_ENV === "production",
@@ -8,7 +9,7 @@ const nextConfig = {
     return [
       {
         source: "/dashboard",
-        destination: "/dashboard/default",
+        destination: "/dashboard/triple-elimination",
         permanent: false,
       },
     ];

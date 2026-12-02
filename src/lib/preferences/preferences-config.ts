@@ -1,14 +1,8 @@
 /**
- * How each preference should be saved.
+ * Display preferences are stored in this browser only.
  *
- * "client-cookie"  → write cookie on the browser only.
- * "server-cookie"  → write cookie through a Server Action.
- * "localStorage"   → save only on the client (non-layout stuff).
- * "none"           → no saving, resets on reload.
- *
- * Layout-critical prefs (sidebar_variant / sidebar_collapsible)
- * must stay consistent during SSR → so they can’t use localStorage.
- * Others are flexible and can use any persistence.
+ * "localStorage" → save on the client.
+ * "none"         → no saving, resets on reload.
  */
 
 import { fontKeys } from "@/lib/fonts/registry";
@@ -21,9 +15,7 @@ import {
 } from "./layout";
 import { THEME_MODE_VALUES, THEME_PRESET_VALUES } from "./theme";
 
-export type PreferencePersistence = "none" | "client-cookie" | "server-cookie" | "localStorage";
-
-type LayoutPersistence = Exclude<PreferencePersistence, "localStorage">;
+export type PreferencePersistence = "none" | "localStorage";
 
 type PreferenceDefinition<
   Values extends readonly string[],
@@ -44,61 +36,53 @@ function definePreference<
   return definition;
 }
 
-function defineSSRPreference<
-  const Values extends readonly string[],
-  const Persistence extends LayoutPersistence,
-  const Attribute extends `data-${string}`,
->(definition: PreferenceDefinition<Values, Persistence, Attribute>) {
-  return definition;
-}
-
 export const PREFERENCE_REGISTRY = {
   theme_mode: definePreference({
     values: THEME_MODE_VALUES,
     defaultValue: "light",
-    persistence: "client-cookie",
+    persistence: "localStorage",
     attribute: "data-theme-mode",
   }),
 
   theme_preset: definePreference({
     values: THEME_PRESET_VALUES,
     defaultValue: "default",
-    persistence: "client-cookie",
+    persistence: "localStorage",
     attribute: "data-theme-preset",
   }),
 
   font: definePreference({
     values: fontKeys,
     defaultValue: "geist",
-    persistence: "client-cookie",
+    persistence: "localStorage",
     attribute: "data-font",
   }),
 
   content_layout: definePreference({
     values: CONTENT_LAYOUT_VALUES,
     defaultValue: "centered",
-    persistence: "client-cookie",
+    persistence: "localStorage",
     attribute: "data-content-layout",
   }),
 
   navbar_style: definePreference({
     values: NAVBAR_STYLE_VALUES,
     defaultValue: "sticky",
-    persistence: "client-cookie",
+    persistence: "localStorage",
     attribute: "data-navbar-style",
   }),
 
-  sidebar_variant: defineSSRPreference({
+  sidebar_variant: definePreference({
     values: SIDEBAR_VARIANT_VALUES,
     defaultValue: "sidebar",
-    persistence: "client-cookie",
+    persistence: "localStorage",
     attribute: "data-sidebar-variant",
   }),
 
-  sidebar_collapsible: defineSSRPreference({
+  sidebar_collapsible: definePreference({
     values: SIDEBAR_COLLAPSIBLE_VALUES,
     defaultValue: "icon",
-    persistence: "client-cookie",
+    persistence: "localStorage",
     attribute: "data-sidebar-collapsible",
   }),
 } as const;
